@@ -1,53 +1,71 @@
-package org.firstinspires.ftc.teamcode.opModes.teleop;
+package org.firstinspires.ftc.teamcode.opModes.auto;
+
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import org.firstinspires.ftc.teamcode.subsystems.shooter;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.Servo;
 
-import org.firstinspires.ftc.teamcode.subsystems.drivetrain;
-
-@TeleOp(name = "BlueOp")
-
+@Autonomous(name="BlueOp")
 public class BlueOp extends LinearOpMode {
-    public Gamepad currentGamepad1 = new Gamepad();
-    public Gamepad previousGamepad1 = new Gamepad();
-    private Servo turretServo;
-    DcMotor intake;
-    drivetrain drive = new drivetrain();
-    shooter shooter = new shooter();
+    private DcMotorEx shooter1,shooter2;
+    private DcMotor intake,rightFront, rightBack, leftFront, leftBack;;
+
+    private Servo latchServo,rampServo,turretServo;
 
     @Override
-
     public void runOpMode() throws InterruptedException {
 
-        waitForStart();
-        drive.init(hardwareMap);
-        shooter.init(hardwareMap,true);
+        shooter1 = (DcMotorEx) hardwareMap.dcMotor.get("shooter1");
+        shooter2 = (DcMotorEx) hardwareMap.dcMotor.get("shooter2");
         intake = hardwareMap.dcMotor.get("intake");
-        shooter.setRPM(1400);
         turretServo = hardwareMap.servo.get("turretServo");
+        latchServo = hardwareMap.servo.get("latchServo");
+        rampServo = hardwareMap.servo.get("rampServo");
 
-        while (opModeIsActive()) {
+        leftFront = hardwareMap.dcMotor.get("leftFront");
+        rightFront = hardwareMap.dcMotor.get("rightFront");
+        leftBack = hardwareMap.dcMotor.get("leftBack");
+        rightBack = hardwareMap.dcMotor.get("rightBack");
 
-            turretServo.setPosition(.31);
-            previousGamepad1.copy(currentGamepad1);
-            currentGamepad1.copy(gamepad1);
+        shooter1.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        shooter2.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-            drive.move(gamepad1);
-            intake.setPower(gamepad1.left_bumper ? 1 : gamepad1.square ? -1 : .22);
+        rampServo.setPosition(1);
 
-            if(!previousGamepad1.right_bumper && currentGamepad1.right_bumper){
-                shooter.fire();
-            }
-            telemetry.addData("turret Servo",turretServo.getPosition());
-            telemetry.addData("work",previousGamepad1.right_bumper && currentGamepad1.right_bumper);
-            telemetry.update();
+        shooter1.setDirection(DcMotor.Direction.REVERSE);
+
+
+        turretServo.setPosition(.31);
+
+        latchServo.setPosition(.26);
+        waitForStart();
+
+        latchServo.setPosition(.26);
+        if (opModeIsActive()) {
+            shooter1.setVelocity(1250);
+            shooter2.setVelocity(1250);
+            intake.setPower(1);
+            sleep(5000);
+
+            leftFront.setPower(-.295);
+            rightFront.setPower(-.295);
+            leftBack.setPower(-.3);
+            leftFront.setPower(-.3);
+
+            sleep(3000);
+            leftFront.setPower(-0);
+            rightFront.setPower(-0);
+            leftBack.setPower(-0);
+            leftFront.setPower(-0);
+            latchServo.setPosition(.49);
+            sleep(5000);
+            latchServo.setPosition(.26);
+            leftFront.setPower(-.3);
+            rightFront.setPower(.3);
+            leftBack.setPower(.3);
+            leftFront.setPower(-.3);
+            sleep(10000);
         }
     }
-
-
-
 }

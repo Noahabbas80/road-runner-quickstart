@@ -1,4 +1,5 @@
 package org.firstinspires.ftc.teamcode.trash;
+import com.arcrobotics.ftclib.controller.PIDController;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -9,6 +10,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 public class justdrive extends LinearOpMode {
     DcMotor rightFront, rightBack, leftFront, leftBack;
     Servo latchServo;
+    private PIDController test;
 
     @Override
     public void runOpMode() throws InterruptedException {
