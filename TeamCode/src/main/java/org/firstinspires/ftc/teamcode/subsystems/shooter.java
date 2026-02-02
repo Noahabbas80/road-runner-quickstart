@@ -1,31 +1,17 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 import android.graphics.Point;
-
-import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
-import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.acmerobotics.roadrunner.Vector2d;
-import com.arcrobotics.ftclib.controller.PIDController;
-import com.arcrobotics.ftclib.geometry.Pose2d;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
-import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
-import com.qualcomm.robotcore.hardware.AnalogInput;
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
-
-import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
-
-import java.util.Vector;
-
+import org.firstinspires.ftc.teamcode.subsystems.marill;
 @Config
 public class shooter {
     private Servo latchServo,rampServo,turretServo;
@@ -75,6 +61,7 @@ public class shooter {
             latchServo.setPosition(.49);
         }
             latchServo.setPosition(.26);
+        //make this a thread
         }
 
         public void fireAdamshot(double distance){
@@ -83,14 +70,14 @@ public class shooter {
             Pose2D pose = odometry.getPosition(); //normalized heading, -180 to
             turretServo.setPosition(pose.getHeading(AngleUnit.DEGREES)/360 + .5);
 
-            double robotToGoalVector = getMagnitude(pose,blueGoalPoint,DistanceUnit.INCH);
+            double robotToGoalVector = marill.getMagnitude(pose,blueGoalPoint,DistanceUnit.INCH);
             double g = 386.088; //why tf did nathan do 32.174 * 12
             double x = robotToGoalVector - PTPradius;
             double y = scoreHeight;
             double a = scoreAngle;
 
             //review these
-            double hoodAngle = clamp(Math.atan(2 * y/x - Math.tan(a)),0,1);
+            double hoodAngle = marill.clamp(Math.atan(2 * y/x - Math.tan(a)),0,1);
             double flywheelSpeed = Math.sqrt(g * x * x / (2 * Math.pow(Math.cos(hoodAngle),2) * (x* Math.tan(hoodAngle)-y)));
 
             Vector2d velocityVector = new Vector2d(odometry.getVelX(DistanceUnit.INCH),odometry.getVelY(DistanceUnit.INCH));
@@ -100,24 +87,7 @@ public class shooter {
             rampServo.setPosition(.0395 * distance * distance + distance * .3 + .24);
 
         }
-    public double hoodServoToDegrees(double servoPos){
-        return (64.7482014388 * servoPos) + 61.1501585;
-    }
-    public double clamp(double value, double min, double max) {
-        return Math.max(min, Math.min(max, value));
-    }
-    public double toRadians(double degrees){
-        return Math.PI/180 * degrees;
-    }
-    public double flywheelVelocityToTicks(double velocity){
-        return velocity * 69;
-    }
-    public double getMagnitude(Pose2D robotPose, Vector2d goal,DistanceUnit unit){
-        return Math.sqrt(
-                Math.pow(goal.x-robotPose.getX(unit),2)
-                + Math.pow(goal.y-robotPose.getY(unit),2)
-        );
-  }
+
     public void regressionShot(double distance){
         odometry.update();
         shooter1.setVelocity(5*distance*distance + 3 * distance + 120);

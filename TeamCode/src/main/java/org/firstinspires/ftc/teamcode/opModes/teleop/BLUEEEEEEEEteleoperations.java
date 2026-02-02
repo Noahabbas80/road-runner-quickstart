@@ -25,7 +25,7 @@ public class BLUEEEEEEEEteleoperations extends LinearOpMode {
         drive.init(hardwareMap);
         shooter.init(hardwareMap,true);
 
-        shooter.setShooter(1400);
+//        shooter.setShooter(1400);
         while (opModeIsActive()) {
 
 //            turretServo.setPosition(.31);
