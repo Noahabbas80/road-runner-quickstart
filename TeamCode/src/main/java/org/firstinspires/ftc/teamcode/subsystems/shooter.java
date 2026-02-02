@@ -63,16 +63,16 @@ public class shooter {
             latchServo.setPosition(.26);
         //make this a thread
         }
-
         public void fireAdamshot(double distance){
         //constants
             odometry.update();
             Pose2D pose = odometry.getPosition(); //normalized heading, -180 to
             turretServo.setPosition(pose.getHeading(AngleUnit.DEGREES)/360 + .5);
 
-            double robotToGoalVector = marill.getMagnitude(pose,blueGoalPoint,DistanceUnit.INCH);
+            double robotToGoalDistance = marill.getDistance(pose.getX(DistanceUnit.INCH),pose.getY(DistanceUnit.INCH),blueGoalPoint.x,blueGoalPoint.y);
+
             double g = 386.088; //why tf did nathan do 32.174 * 12
-            double x = robotToGoalVector - PTPradius;
+            double x = robotToGoalDistance - PTPradius;
             double y = scoreHeight;
             double a = scoreAngle;
 
@@ -80,8 +80,7 @@ public class shooter {
             double hoodAngle = marill.clamp(Math.atan(2 * y/x - Math.tan(a)),0,1);
             double flywheelSpeed = Math.sqrt(g * x * x / (2 * Math.pow(Math.cos(hoodAngle),2) * (x* Math.tan(hoodAngle)-y)));
 
-            Vector2d velocityVector = new Vector2d(odometry.getVelX(DistanceUnit.INCH),odometry.getVelY(DistanceUnit.INCH));
-
+            double coordinateTheta = marill.findTheta(odometry.getVelX(DistanceUnit.INCH),odometry.getVelY(DistanceUnit.INCH)) - marill.findTheta()
             shooter1.setVelocity(5*distance*distance + 3 * distance + 120);
             shooter2.setVelocity(5*distance*distance + 3 * distance + 120);
             rampServo.setPosition(.0395 * distance * distance + distance * .3 + .24);
