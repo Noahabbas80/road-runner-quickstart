@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.opModes.auto;
+package org.firstinspires.ftc.teamcode.trash;
 
 import androidx.annotation.NonNull;
 
@@ -9,7 +9,6 @@ import com.acmerobotics.roadrunner.SequentialAction;
 import com.acmerobotics.roadrunner.TrajectoryActionBuilder;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.ftc.Actions;
-import com.arcrobotics.ftclib.controller.PIDController;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -20,8 +19,8 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.MecanumDrive;
 
-@Autonomous(name="blueAuto")
-public class blueAuto extends LinearOpMode {
+@Autonomous(name="redAuto")
+public class redAuto extends LinearOpMode {
     private DcMotorEx shooter1,shooter2,intake;
     private Servo turretServo,latchServo,rampServo;
 
@@ -49,7 +48,7 @@ public class blueAuto extends LinearOpMode {
 
         rampServo.setPosition(.01);
         latchServo.setPosition(.26);
-        turretServo.setPosition(.3);
+        turretServo.setPosition(.2);
         MecanumDrive drive = new MecanumDrive(hardwareMap, startPos);
 
         class fire implements Action {
@@ -58,7 +57,6 @@ public class blueAuto extends LinearOpMode {
             public boolean run(@NonNull TelemetryPacket packet) {
                 ElapsedTime timer = new ElapsedTime();
                 timer.reset();
-
                     latchServo.setPosition(.49);
                     sleep(1500);
                 latchServo.setPosition(.26);
@@ -71,8 +69,8 @@ public class blueAuto extends LinearOpMode {
             ElapsedTime timer;
             @Override
             public boolean run(@NonNull TelemetryPacket packet) {
-                shooter1.setVelocity(800);
-                shooter2.setVelocity(800);
+                shooter1.setVelocity(1325);
+                shooter2.setVelocity(1325);
                 intake.setPower(1);
                 return (shooter1.getVelocity() < 1325 && shooter2.getVelocity() <1325);
             }
@@ -82,28 +80,28 @@ public class blueAuto extends LinearOpMode {
             waitForStart();
 
             TrajectoryActionBuilder collectFront = drive.actionBuilder(startPos)
-                    .strafeTo(new Vector2d(-12,-24+botOffset.y))
-                    .strafeTo(new Vector2d(-12,-65+botOffset.y))
+                    .strafeTo(new Vector2d(-12,24-botOffset.y))
+                    .strafeTo(new Vector2d(-12,65-botOffset.y))
 //                    .setTangent(45)
 //                    .splineToConstantHeading(new Vector2d(-2,-55), Math.toRadians(270))
-                    .setTangent(90)
-                    .splineToConstantHeading(firePos, Math.toRadians(135));
+                    .setTangent(180)
+                    .splineToConstantHeading(firePos, Math.toRadians(225));
 
         TrajectoryActionBuilder collectMiddle = drive.actionBuilder(startPos)
-                .strafeTo(new Vector2d(12,-24+botOffset.y))
-                .strafeTo(new Vector2d(12,-65+botOffset.y))
-                .setTangent(90)
-                .splineToConstantHeading(firePos, Math.toRadians(135));
+                .strafeTo(new Vector2d(12,24-botOffset.y))
+                .strafeTo(new Vector2d(12,65-botOffset.y))
+                .setTangent(180)
+                .splineToConstantHeading(firePos, Math.toRadians(225));
 
         TrajectoryActionBuilder collectBack = drive.actionBuilder(startPos)
-                .strafeTo(new Vector2d(12,-24+botOffset.y))
-                .strafeTo(new Vector2d(12,-65+botOffset.y))
-                .setTangent(90)
-                .splineToConstantHeading(firePos, Math.toRadians(135));
+                .strafeTo(new Vector2d(36,24-botOffset.y))
+                .strafeTo(new Vector2d(36,65-botOffset.y))
+                .setTangent(180)
+                .splineToConstantHeading(firePos, Math.toRadians(225));
 
 
         TrajectoryActionBuilder leave = drive.actionBuilder(startPos)
-                .strafeTo(new Vector2d(-12,-40));
+                .strafeTo(new Vector2d(-12,40));
 
 
             Action fire = new fire();

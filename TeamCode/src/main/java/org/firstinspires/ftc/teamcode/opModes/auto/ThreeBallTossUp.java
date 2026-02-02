@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 
 @Autonomous(name="Drive")
-public class Drive extends LinearOpMode {
+public class ThreeBallTossUp extends LinearOpMode {
     private DcMotorEx shooter1,shooter2;
     private DcMotor intake,rightFront, rightBack, leftFront, leftBack;;
 
