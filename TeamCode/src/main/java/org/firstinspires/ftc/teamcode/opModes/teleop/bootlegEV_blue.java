@@ -1,45 +1,59 @@
 package org.firstinspires.ftc.teamcode.opModes.teleop;
 
+import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
-import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.subsystems.drivetrain;
+import org.firstinspires.ftc.teamcode.subsystems.intake;
 import org.firstinspires.ftc.teamcode.subsystems.shooter;
+
+import java.util.List;
 
 @TeleOp(name = "BLUEEEEEEEEteleoperations")
 
-public class BLUEEEEEEEEteleoperations extends LinearOpMode {
+public class bootlegEV_blue extends LinearOpMode {
     public Gamepad currentGamepad1 = new Gamepad();
     public Gamepad previousGamepad1 = new Gamepad();
     drivetrain drive = new drivetrain();
     shooter shooter = new shooter();
+    intake intake = new intake();
+
 
     @Override
 
     public void runOpMode() throws InterruptedException {
+        List<LynxModule> allHubs = hardwareMap.getAll(LynxModule.class);
 
-        waitForStart();
+        for (LynxModule hub : allHubs) {
+            hub.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
+            //try manual later
+        }
+
         drive.init(hardwareMap);
         shooter.init(hardwareMap,true);
+        intake.init(hardwareMap);
 
-//        shooter.setShooter(1400);
+        waitForStart();
+
+        ElapsedTime elapsedtime = new ElapsedTime();
+        elapsedtime.reset();
         while (opModeIsActive()) {
-
-//            turretServo.setPosition(.31);
             previousGamepad1.copy(currentGamepad1);
             currentGamepad1.copy(gamepad1);
 
             drive.move(gamepad1);
-//            intake.setPower(gamepad1.left_bumper ? 1 : gamepad1.square ? -1 : .22);
+            intake.runIntake(gamepad1.right_bumper ? 1 : 0);
+            shooter.alignAdamshot();
 
             if(!previousGamepad1.right_bumper && currentGamepad1.right_bumper){
                 shooter.fire();
             }
-            telemetry.addData("work",previousGamepad1.right_bumper && currentGamepad1.right_bumper);
             telemetry.update();
+            telemetry.addData("Loop Times", elapsedtime.milliseconds());
+            elapsedtime.reset();
         }
     }
 
